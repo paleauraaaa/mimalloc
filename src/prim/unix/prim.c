@@ -1339,8 +1339,12 @@ static void mi_pthread_done(void* value) {
 void _mi_prim_thread_init_auto_done(void) {
   mi_assert_internal(mi_atomic_load_relaxed(&_mi_heap_default_key) == MI_PTHREAD_KEY_INVALID);
   pthread_key_t key;
-  if (pthread_key_create(&key, &mi_pthread_done) == 0) {
+  int err = pthread_key_create(&key, &mi_pthread_done);
+  if (err == 0) {
     mi_atomic_store_release(&_mi_heap_default_key, key);
+  }
+  else {
+    _mi_error_message(err, "unable to create thread cleanup key (error %d)\n", err);
   }
 }
 
@@ -1354,7 +1358,10 @@ void _mi_prim_thread_done_auto_done(void) {
 void _mi_prim_thread_associate_default_theap(mi_theap_t* theap) {
   pthread_key_t key = mi_atomic_load_relaxed(&_mi_heap_default_key);
   if (key != MI_PTHREAD_KEY_INVALID) {  // can happen during recursive invocation on freeBSD
-    pthread_setspecific(key, theap);
+    int err = pthread_setspecific(key, theap);
+    if (err != 0) {
+      _mi_error_message(err, "unable to associate thread cleanup key (error %d)\n", err);
+    }
   }
 }
 

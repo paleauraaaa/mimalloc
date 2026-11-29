@@ -24,7 +24,7 @@ terms of the MIT license. A copy of the license can be found in the file
 // is always a portable fallback (based on regular thread local variables).
 //
 // Windows          : use NtCurrentTeB and TlsAlloc (MI_TLS_MODEL_WIN32)
-// Xbox 360         : use compiler thread locals with explicit thread cleanup
+// Xbox 360         : use compiler thread locals and pthread cleanup
 // Linux,FreeBSD    : use thread locals with the initial-exec model  (MI_TLS_MODEL_LOCAL)
 // macOS            : use pthread locals with assembly for the thread-id  (MI_TLS_MODEL_PTHREADS)
 // Android,OpenBSD  : use pthread locals (MI_TLS_MODEL_PTHREADS). todo: maybe on Android MI_TLS_MODEL_LOCAL is better?
