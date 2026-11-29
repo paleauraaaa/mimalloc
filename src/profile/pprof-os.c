@@ -68,7 +68,7 @@ int64_t _mi_pprof_time_secs(void) {
 
 struct mi_pprof_file_s {
   mi_heap_t* heap;
-  #if defined(_WIN32) || MI_HAS_UNISTDH
+  #if (defined(_WIN32) && !defined(_XBOX)) || MI_HAS_UNISTDH
   int        fd;
   #else
   FILE*      fp;
@@ -178,7 +178,7 @@ static size_t mi_backtrace_hash(void** frames, size_t depth) {
 }
 #endif
 
-#if _WIN32 && !defined(_XBOX)
+#if defined(_WIN32) && !defined(_XBOX)
 #include <windows.h>    // CaptureStackBackTrace
 mi_decl_noinline size_t _mi_pprof_backtrace(void** buffer, size_t max_depth, size_t* hash) {
   if (max_depth > ULONG_MAX) { max_depth = ULONG_MAX; }
